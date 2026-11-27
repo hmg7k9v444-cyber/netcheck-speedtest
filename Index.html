@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetCheck Speed Test</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080b12;color:#f4f7ff;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.container{width:100%;max-width:480px;background:#111722;border:1px solid #202a3b;border-radius:24px;padding:28px;box-shadow:0 20px 60px #0008}
+.logo{font-size:25px;font-weight:bold;margin-bottom:8px}
+.logo span{color:#38bdf8}
+.subtitle{color:#8d9bb1;margin-bottom:30px}
+.circle{width:210px;height:210px;border-radius:50%;border:7px solid #1e2b3d;border-top-color:#38bdf8;margin:0 auto 25px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.circle.testing{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.speed{font-size:42px;font-weight:bold}
+.unit{color:#8d9bb1;font-size:14px}
+button{width:100%;padding:17px;border:none;border-radius:14px;background:#38bdf8;color:#07111c;font-size:17px;font-weight:bold;cursor:pointer;margin-bottom:25px}
+button:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#0b111b;border:1px solid #202a3b;padding:15px 8px;border-radius:14px;text-align:center}
+.stat-label{color:#8d9bb1;font-size:12px;margin-bottom:10px}
+.stat-value{font-size:20px;font-weight:bold}
+.status{text-align:center;color:#8d9bb1;font-size:13px;margin-top:20px}
+.footer{text-align:center;margin-top:25px;color:#526176;font-size:12px}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="logo">⚡ Net<span>Check</span></div>
+<div class="subtitle">Internet Speed Test</div>
+
+<div class="circle" id="circle">
+<div class="speed" id="speed">--</div>
+<div class="unit">Mbps</div>
+</div>
+
+<button id="startBtn" onclick="startTest()">Test starten</button>
+
+<div class="stats">
+<div class="stat">
+<div class="stat-label">DOWNLOAD</div>
+<div class="stat-value" id="download">--</div>
+<div class="unit">Mbps</div>
+</div>
+
+<div class="stat">
+<div class="stat-label">UPLOAD</div>
+<div class="stat-value" id="upload">--</div>
+<div class="unit">Mbps</div>
+</div>
+
+<div class="stat">
+<div class="stat-label">PING</div>
+<div class="stat-value" id="ping">--</div>
+<div class="unit">ms</div>
+</div>
+</div>
+
+<div class="status" id="status">Bereit für den Geschwindigkeitstest</div>
+<div class="footer">NetCheck · Open Source</div>
+</div>
+
+<script>
+const startBtn=document.getElementById("startBtn");
+const circle=document.getElementById("circle");
+const speedDisplay=document.getElementById("speed");
+const downloadDisplay=document.getElementById("download");
+const uploadDisplay=document.getElementById("upload");
+const pingDisplay=document.getElementById("ping");
+const statusDisplay=document.getElementById("status");
+
+async function measurePing(){
+let results=[];
+for(let i=0;i<5;i++){
+const start=performance.now();
+await fetch("https://speed.cloudflare.com/__down?bytes=1000&cache="+Math.random(),{cache:"no-store"});
+results.push(performance.now()-start);
+}
+return Math.round(results.reduce((a,b)=>a+b)/results.length);
+}
+
+async function measureDownload(){
+const sizes=[1000000,5000000,10000000];
+let totalBytes=0;
+let start=performance.now();
+
+for(const size of sizes){
+const response=await fetch(`https://speed.cloudflare.com/__down?bytes=${size}&cache=${Math.random()}`,{cache:"no-store"});
+const data=await response.arrayBuffer();
+totalBytes+=data.byteLength;
+}
+
+const seconds=(performance.now()-start)/1000;
+return (totalBytes*8/seconds/1000000).toFixed(2);
+}
+
+async function measureUpload(){
+const size=5000000;
+const data=new Uint8Array(size);
+for(let i=0;i<size;i+=65536){
+crypto.getRandomValues(data.subarray(i,Math.min(i+65536,size)));
+}
+const start=performance.now();
+
+await fetch(`https://speed.cloudflare.com/__up?cache=${Math.random()}`,{
+method:"POST",
+body:data,
+cache:"no-store"
+});
+
+const seconds=(performance.now()-start)/1000;
+return (size*8/seconds/1000000).toFixed(2);
+}
+
+async function startTest(){
+startBtn.disabled=true;
+circle.classList.add("testing");
+speedDisplay.textContent="--";
+downloadDisplay.textContent="--";
+uploadDisplay.textContent="--";
+pingDisplay.textContent="--";
+
+try{
+statusDisplay.textContent="Ping wird gemessen...";
+const ping=await measurePing();
+pingDisplay.textContent=ping;
+
+statusDisplay.textContent="Download wird gemessen...";
+const download=await measureDownload();
+downloadDisplay.textContent=download;
+speedDisplay.textContent=download;
+
+statusDisplay.textContent="Upload wird gemessen...";
+const upload=await measureUpload();
+uploadDisplay.textContent=upload;
+
+statusDisplay.textContent="Test abgeschlossen ✓";
+}catch(error){
+statusDisplay.textContent="Test fehlgeschlagen. Bitte erneut versuchen.";
+console.error(error);
+}
+
+circle.classList.remove("testing");
+startBtn.disabled=false;
+}
+</script>
+</body>
+</html>
