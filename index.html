@@ -3,150 +3,888 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NetCheck Speed Test</title>
+<meta name="theme-color" content="#080b14">
+<title>NetCheck — Internet Performance</title>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#070a12;
+  --card:#101522;
+  --card2:#151b2a;
+  --border:rgba(255,255,255,.08);
+  --cyan:#00e5ff;
+  --blue:#5178ff;
+  --purple:#9d55ff;
+  --green:#00e676;
+  --text:#f3f6ff;
+  --muted:#818ba3;
+}
+
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080b12;color:#f4f7ff;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
-.container{width:100%;max-width:480px;background:#111722;border:1px solid #202a3b;border-radius:24px;padding:28px;box-shadow:0 20px 60px #0008}
-.logo{font-size:25px;font-weight:bold;margin-bottom:8px}
-.logo span{color:#38bdf8}
-.subtitle{color:#8d9bb1;margin-bottom:30px}
-.circle{width:210px;height:210px;border-radius:50%;border:7px solid #1e2b3d;border-top-color:#38bdf8;margin:0 auto 25px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.circle.testing{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.speed{font-size:42px;font-weight:bold}
-.unit{color:#8d9bb1;font-size:14px}
-button{width:100%;padding:17px;border:none;border-radius:14px;background:#38bdf8;color:#07111c;font-size:17px;font-weight:bold;cursor:pointer;margin-bottom:25px}
-button:disabled{opacity:.5}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{background:#0b111b;border:1px solid #202a3b;padding:15px 8px;border-radius:14px;text-align:center}
-.stat-label{color:#8d9bb1;font-size:12px;margin-bottom:10px}
-.stat-value{font-size:20px;font-weight:bold}
-.status{text-align:center;color:#8d9bb1;font-size:13px;margin-top:20px}
-.footer{text-align:center;margin-top:25px;color:#526176;font-size:12px}
+
+body{
+  background:
+    radial-gradient(ellipse at 50% -20%,rgba(81,120,255,.16),transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,sans-serif;
+  min-height:100vh;
+}
+
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.12;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+.container{
+  max-width:1150px;
+  margin:auto;
+  padding:30px 20px 60px;
+  position:relative;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:35px;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo-icon{
+  width:43px;
+  height:43px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+  display:grid;
+  place-items:center;
+  font-size:22px;
+  box-shadow:0 0 25px rgba(0,229,255,.2);
+}
+
+.logo-name{
+  font-family:"Space Grotesk";
+  font-size:22px;
+  font-weight:700;
+}
+
+.logo-name span{color:var(--cyan)}
+
+.status{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+  font-size:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+  padding:9px 13px;
+  border-radius:30px;
+}
+
+.dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 10px var(--green);
+}
+
+.hero{text-align:center;margin-bottom:30px}
+
+.eyebrow{
+  color:var(--cyan);
+  font-size:11px;
+  letter-spacing:3px;
+  font-weight:800;
+  margin-bottom:13px;
+}
+
+h1{
+  font-family:"Space Grotesk";
+  font-size:clamp(30px,6vw,55px);
+  font-weight:700;
+  letter-spacing:-2px;
+}
+
+.subtitle{
+  color:var(--muted);
+  margin-top:12px;
+  font-size:14px;
+}
+
+.main-card{
+  background:linear-gradient(145deg,rgba(20,27,43,.97),rgba(10,14,23,.98));
+  border:1px solid var(--border);
+  border-radius:28px;
+  padding:35px 25px;
+  box-shadow:0 30px 100px rgba(0,0,0,.3);
+  overflow:hidden;
+  position:relative;
+}
+
+.main-card:before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:20%;
+  width:60%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+}
+
+.gauge-area{
+  display:flex;
+  justify-content:center;
+  margin:5px auto 25px;
+  position:relative;
+  width:min(330px,100%);
+}
+
+.gauge{
+  width:100%;
+  overflow:visible;
+}
+
+.gauge-bg{
+  fill:none;
+  stroke:#222b3d;
+  stroke-width:14;
+  stroke-linecap:round;
+}
+
+.gauge-progress{
+  fill:none;
+  stroke:url(#gaugeGradient);
+  stroke-width:14;
+  stroke-linecap:round;
+  stroke-dasharray:440;
+  stroke-dashoffset:440;
+  transition:stroke-dashoffset .4s ease;
+  filter:drop-shadow(0 0 10px rgba(0,229,255,.5));
+}
+
+.gauge-center{
+  position:absolute;
+  top:52%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  width:90%;
+}
+
+.speed-number{
+  font-family:"Space Grotesk";
+  font-size:clamp(48px,10vw,75px);
+  font-weight:700;
+  letter-spacing:-4px;
+  line-height:1;
+}
+
+.speed-unit{
+  color:var(--muted);
+  font-size:15px;
+  margin-top:7px;
+}
+
+.test-label{
+  color:var(--cyan);
+  font-size:11px;
+  letter-spacing:2px;
+  font-weight:700;
+  margin-top:20px;
+}
+
+.test-button{
+  border:0;
+  border-radius:16px;
+  padding:17px 40px;
+  background:linear-gradient(100deg,var(--cyan),#6382ff);
+  color:#061018;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.25s;
+  box-shadow:0 0 30px rgba(0,229,255,.15);
+}
+
+.test-button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 40px rgba(0,229,255,.3);
+}
+
+.test-button:disabled{
+  opacity:.5;
+  cursor:wait;
+  transform:none;
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+  margin-top:25px;
+}
+
+.metric{
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px 12px;
+  text-align:center;
+}
+
+.metric-icon{font-size:20px;margin-bottom:10px}
+
+.metric-title{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+.metric-value{
+  font-family:"Space Grotesk";
+  font-size:27px;
+  font-weight:700;
+  margin-top:8px;
+}
+
+.metric-unit{
+  color:var(--muted);
+  font-size:12px;
+  margin-left:4px;
+}
+
+.download .metric-value{color:var(--cyan)}
+.upload .metric-value{color:var(--purple)}
+.ping .metric-value{color:var(--green)}
+
+.grid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:18px;
+  margin-top:20px;
+}
+
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:22px;
+}
+
+.panel-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.panel-title{
+  font-family:"Space Grotesk";
+  font-size:15px;
+  font-weight:700;
+}
+
+.panel-label{
+  color:var(--muted);
+  font-size:11px;
+}
+
+#chart{
+  width:100%;
+  height:180px;
+  display:block;
+}
+
+.info-list{display:grid;gap:15px}
+
+.info-row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:13px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+
+.info-row:last-child{border:0;padding:0}
+
+.info-row span:first-child{color:var(--muted)}
+.info-row span:last-child{text-align:right;font-weight:600}
+
+.result-panel{
+  margin-top:20px;
+  display:none;
+}
+
+.result-panel.show{display:block}
+
+.result-score{
+  font-family:"Space Grotesk";
+  font-size:32px;
+  font-weight:700;
+  margin-top:8px;
+}
+
+.result-description{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:8px;
+  line-height:1.6;
+}
+
+.history{
+  margin-top:20px;
+}
+
+.history-list{
+  display:grid;
+  gap:10px;
+}
+
+.history-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border);
+  padding:13px;
+  border-radius:12px;
+  font-size:12px;
+}
+
+.history-item strong{
+  color:var(--cyan);
+  font-size:15px;
+}
+
+.empty{
+  color:var(--muted);
+  font-size:13px;
+}
+
+footer{
+  text-align:center;
+  color:#505a70;
+  font-size:11px;
+  margin-top:35px;
+}
+
+footer span{color:var(--cyan)}
+
+@media(max-width:700px){
+  .container{padding:20px 14px 40px}
+  header{margin-bottom:25px}
+  .main-card{padding:25px 15px;border-radius:22px}
+  .grid{grid-template-columns:1fr}
+  .metrics{gap:8px}
+  .metric{padding:15px 7px}
+  .metric-value{font-size:22px}
+  .metric-title{font-size:9px}
+  .gauge-area{max-width:290px}
+  .test-button{width:100%}
+}
 </style>
 </head>
 
 <body>
 <div class="container">
-<div class="logo">⚡ Net<span>Check</span></div>
-<div class="subtitle">Internet Speed Test</div>
 
-<div class="circle" id="circle">
-<div class="speed" id="speed">--</div>
-<div class="unit">Mbps</div>
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-name">Net<span>Check</span></div>
+  </div>
+
+  <div class="status">
+    <div class="dot"></div>
+    <span>ONLINE</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">NETWORK PERFORMANCE</div>
+  <h1>Deine Verbindung.<br>Ohne Kompromisse.</h1>
+  <p class="subtitle">Analysiere die Performance deiner Internetverbindung.</p>
+</section>
+
+<section class="main-card">
+
+  <div class="gauge-area">
+    <svg class="gauge" viewBox="0 0 300 180">
+      <defs>
+        <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00e5ff"/>
+          <stop offset="50%" stop-color="#5178ff"/>
+          <stop offset="100%" stop-color="#a855f7"/>
+        </linearGradient>
+      </defs>
+
+      <path class="gauge-bg"
+        d="M 30 150 A 120 120 0 0 1 270 150"
+        stroke-dasharray="440"/>
+
+      <path class="gauge-progress"
+        id="gaugeProgress"
+        d="M 30 150 A 120 120 0 0 1 270 150"/>
+    </svg>
+
+    <div class="gauge-center">
+      <div class="speed-number" id="speed">0.0</div>
+      <div class="speed-unit">Mbps</div>
+      <div class="test-label" id="testLabel">READY TO TEST</div>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <button class="test-button" id="startButton" onclick="startTest()">
+      ⚡ START SPEEDTEST
+    </button>
+  </div>
+
+  <div class="metrics">
+    <div class="metric ping">
+      <div class="metric-icon">🏓</div>
+      <div class="metric-title">Ping</div>
+      <div class="metric-value">
+        <span id="ping">—</span><span class="metric-unit">ms</span>
+      </div>
+    </div>
+
+    <div class="metric download">
+      <div class="metric-icon">↓</div>
+      <div class="metric-title">Download</div>
+      <div class="metric-value">
+        <span id="download">—</span><span class="metric-unit">Mbps</span>
+      </div>
+    </div>
+
+    <div class="metric upload">
+      <div class="metric-icon">↑</div>
+      <div class="metric-title">Upload</div>
+      <div class="metric-value">
+        <span id="upload">—</span><span class="metric-unit">Mbps</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grid">
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-title">LIVE PERFORMANCE</div>
+      <div class="panel-label">REAL-TIME</div>
+    </div>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-title">CONNECTION INFO</div>
+    </div>
+
+    <div class="info-list">
+      <div class="info-row">
+        <span>Verbindung</span>
+        <span id="connection">Erkennung…</span>
+      </div>
+
+      <div class="info-row">
+        <span>Browser</span>
+        <span id="browser">—</span>
+      </div>
+
+      <div class="info-row">
+        <span>Plattform</span>
+        <span id="platform">—</span>
+      </div>
+
+      <div class="info-row">
+        <span>Testserver</span>
+        <span>Cloudflare</span>
+      </div>
+
+      <div class="info-row">
+        <span>Status</span>
+        <span id="testStatus">Bereit</span>
+      </div>
+    </div>
+  </section>
+
 </div>
 
-<button id="startBtn" onclick="startTest()">Test starten</button>
+<section class="panel result-panel" id="resultPanel">
+  <div class="panel-title">CONNECTION ANALYSIS</div>
+  <div class="result-score" id="resultScore">—</div>
+  <div class="result-description" id="resultDescription"></div>
+</section>
 
-<div class="stats">
-<div class="stat">
-<div class="stat-label">DOWNLOAD</div>
-<div class="stat-value" id="download">--</div>
-<div class="unit">Mbps</div>
-</div>
+<section class="panel history">
+  <div class="panel-heading">
+    <div class="panel-title">TEST HISTORY</div>
+    <button onclick="clearHistory()" style="background:none;border:0;color:var(--muted);cursor:pointer">
+      Löschen
+    </button>
+  </div>
 
-<div class="stat">
-<div class="stat-label">UPLOAD</div>
-<div class="stat-value" id="upload">--</div>
-<div class="unit">Mbps</div>
-</div>
+  <div class="history-list" id="history">
+    <div class="empty">Noch keine Tests durchgeführt.</div>
+  </div>
+</section>
 
-<div class="stat">
-<div class="stat-label">PING</div>
-<div class="stat-value" id="ping">--</div>
-<div class="unit">ms</div>
-</div>
-</div>
+<footer>
+  NETCHECK <span>⚡</span> OPEN SOURCE INTERNET PERFORMANCE
+</footer>
 
-<div class="status" id="status">Bereit für den Geschwindigkeitstest</div>
-<div class="footer">NetCheck · Open Source</div>
 </div>
 
 <script>
-const startBtn=document.getElementById("startBtn");
-const circle=document.getElementById("circle");
-const speedDisplay=document.getElementById("speed");
-const downloadDisplay=document.getElementById("download");
-const uploadDisplay=document.getElementById("upload");
-const pingDisplay=document.getElementById("ping");
-const statusDisplay=document.getElementById("status");
+const $ = id => document.getElementById(id);
+
+const downEndpoint = "https://speed.cloudflare.com/__down";
+const upEndpoint = "https://speed.cloudflare.com/__up";
+
+let testing = false;
+let chartData = [];
+let historyData = JSON.parse(localStorage.getItem("netcheckHistory") || "[]");
+
+function updateGauge(value){
+  const max = 1000;
+  const percent = Math.min(value/max,1);
+  $("gaugeProgress").style.strokeDashoffset = 440 - (440*percent);
+}
+
+function setSpeed(value){
+  $("speed").textContent = value.toFixed(1);
+  updateGauge(value);
+}
+
+function addChartPoint(value){
+  chartData.push(value);
+  if(chartData.length>45) chartData.shift();
+  drawChart();
+}
+
+function drawChart(){
+  const canvas=$("chart");
+  const ctx=canvas.getContext("2d");
+
+  const rect=canvas.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+
+  canvas.width=rect.width*dpr;
+  canvas.height=rect.height*dpr;
+
+  ctx.scale(dpr,dpr);
+
+  const w=rect.width;
+  const h=rect.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  for(let i=0;i<4;i++){
+    let y=h-(h/3)*i;
+    ctx.beginPath();
+    ctx.strokeStyle="rgba(255,255,255,.06)";
+    ctx.moveTo(0,y);
+    ctx.lineTo(w,y);
+    ctx.stroke();
+  }
+
+  if(chartData.length<2)return;
+
+  const max=Math.max(...chartData,10)*1.2;
+
+  const points=chartData.map((v,i)=>({
+    x:(i/(chartData.length-1))*w,
+    y:h-(v/max)*h
+  }));
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x,points[0].y);
+
+  points.forEach(p=>ctx.lineTo(p.x,p.y));
+
+  ctx.strokeStyle="#00e5ff";
+  ctx.lineWidth=2.5;
+  ctx.shadowColor="#00e5ff";
+  ctx.shadowBlur=10;
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  ctx.lineTo(w,h);
+  ctx.lineTo(0,h);
+  ctx.closePath();
+
+  const gradient=ctx.createLinearGradient(0,0,0,h);
+  gradient.addColorStop(0,"rgba(0,229,255,.22)");
+  gradient.addColorStop(1,"rgba(0,229,255,0)");
+
+  ctx.fillStyle=gradient;
+  ctx.fill();
+}
 
 async function measurePing(){
-let results=[];
-for(let i=0;i<5;i++){
-const start=performance.now();
-await fetch("https://speed.cloudflare.com/__down?bytes=1000&cache="+Math.random(),{cache:"no-store"});
-results.push(performance.now()-start);
-}
-return Math.round(results.reduce((a,b)=>a+b)/results.length);
-}
+  let values=[];
 
-async function measureDownload(){
-const sizes=[1000000,5000000,10000000];
-let totalBytes=0;
-let start=performance.now();
+  for(let i=0;i<8;i++){
+    const start=performance.now();
 
-for(const size of sizes){
-const response=await fetch(`https://speed.cloudflare.com/__down?bytes=${size}&cache=${Math.random()}`,{cache:"no-store"});
-const data=await response.arrayBuffer();
-totalBytes+=data.byteLength;
-}
+    try{
+      await fetch(downEndpoint+"?bytes=1000&cache="+Math.random(),{
+        cache:"no-store"
+      });
 
-const seconds=(performance.now()-start)/1000;
-return (totalBytes*8/seconds/1000000).toFixed(2);
+      values.push(performance.now()-start);
+    }catch(e){}
+  }
+
+  if(!values.length)throw new Error("Ping konnte nicht gemessen werden.");
+
+  values.sort((a,b)=>a-b);
+
+  return values[Math.floor(values.length/2)];
 }
 
-async function measureUpload(){
-const size=5000000;
-const data=new Uint8Array(size);
-for(let i=0;i<size;i+=65536){
-crypto.getRandomValues(data.subarray(i,Math.min(i+65536,size)));
+async function measureDownload(bytes){
+  const start=performance.now();
+
+  const response=await fetch(
+    downEndpoint+"?bytes="+bytes+"&cache="+Math.random(),
+    {cache:"no-store"}
+  );
+
+  if(!response.ok)throw new Error("Download-Test fehlgeschlagen");
+
+  const data=await response.arrayBuffer();
+
+  const duration=(performance.now()-start)/1000;
+
+  return (data.byteLength*8/duration)/1000000;
 }
-const start=performance.now();
 
-await fetch(`https://speed.cloudflare.com/__up?cache=${Math.random()}`,{
-method:"POST",
-body:data,
-cache:"no-store"
-});
+async function measureUpload(bytes){
+  const data=new Uint8Array(bytes);
 
-const seconds=(performance.now()-start)/1000;
-return (size*8/seconds/1000000).toFixed(2);
+  // Zufällige Daten erzeugen, damit Kompression die Messung nicht verfälscht
+  crypto.getRandomValues(data.subarray(0,Math.min(bytes,65536)));
+
+  const start=performance.now();
+
+  const response=await fetch(upEndpoint,{
+    method:"POST",
+    body:data,
+    cache:"no-store"
+  });
+
+  if(!response.ok)throw new Error("Upload-Test fehlgeschlagen");
+
+  const duration=(performance.now()-start)/1000;
+
+  return (bytes*8/duration)/1000000;
+}
+
+function getConnectionInfo(){
+  const connection=navigator.connection ||
+                  navigator.mozConnection ||
+                  navigator.webkitConnection;
+
+  if(connection){
+    $("connection").textContent=
+      connection.type || connection.effectiveType || "Erkannt";
+  }else{
+    $("connection").textContent="Nicht verfügbar";
+  }
+
+  $("platform").textContent=navigator.platform||"Unbekannt";
+
+  const ua=navigator.userAgent;
+
+  if(ua.includes("Firefox"))$("browser").textContent="Firefox";
+  else if(ua.includes("Edg"))$("browser").textContent="Edge";
+  else if(ua.includes("Chrome"))$("browser").textContent="Chrome";
+  else if(ua.includes("Safari"))$("browser").textContent="Safari";
+  else $("browser").textContent="Browser";
+}
+
+function analyzeConnection(download,upload,ping){
+  let score=0;
+
+  if(download>=100)score+=40;
+  else if(download>=50)score+=30;
+  else if(download>=25)score+=20;
+  else if(download>=10)score+=10;
+
+  if(upload>=20)score+=25;
+  else if(upload>=10)score+=20;
+  else if(upload>=5)score+=10;
+
+  if(ping<=20)score+=35;
+  else if(ping<=40)score+=25;
+  else if(ping<=70)score+=15;
+  else if(ping<=100)score+=5;
+
+  let title,description;
+
+  if(score>=90){
+    title="🔥 EXCELLENT";
+    description="Deine Verbindung ist hervorragend. Ideal für Gaming, 4K-Streaming, Videokonferenzen und große Downloads.";
+  }else if(score>=70){
+    title="⚡ VERY GOOD";
+    description="Sehr starke Internetverbindung. Streaming und Gaming sollten problemlos funktionieren.";
+  }else if(score>=50){
+    title="🟢 GOOD";
+    description="Deine Verbindung ist für die meisten Anwendungen gut geeignet.";
+  }else if(score>=30){
+    title="🟡 FAIR";
+    description="Deine Verbindung ist brauchbar, bei mehreren Geräten oder anspruchsvollen Anwendungen kann es Probleme geben.";
+  }else{
+    title="🔴 NEEDS IMPROVEMENT";
+    description="Deine Internetverbindung ist eher schwach. Prüfe WLAN, Router oder deinen Internetanbieter.";
+  }
+
+  $("resultScore").textContent=title+" · "+score+"/100";
+  $("resultDescription").textContent=description;
+  $("resultPanel").classList.add("show");
+}
+
+function saveResult(d,u,p){
+  const result={
+    download:d,
+    upload:u,
+    ping:p,
+    date:new Date().toLocaleString("de-DE")
+  };
+
+  historyData.unshift(result);
+  historyData=historyData.slice(0,10);
+
+  localStorage.setItem("netcheckHistory",JSON.stringify(historyData));
+
+  renderHistory();
+}
+
+function renderHistory(){
+  const box=$("history");
+
+  if(!historyData.length){
+    box.innerHTML='<div class="empty">Noch keine Tests durchgeführt.</div>';
+    return;
+  }
+
+  box.innerHTML=historyData.map(item=>`
+    <div class="history-item">
+      <div>
+        <strong>${item.download.toFixed(1)} Mbps</strong>
+        <div style="color:var(--muted);margin-top:5px">
+          ↓ ${item.download.toFixed(1)} · ↑ ${item.upload.toFixed(1)} · Ping ${item.ping.toFixed(0)} ms
+        </div>
+      </div>
+      <div style="color:var(--muted)">${item.date}</div>
+    </div>
+  `).join("");
+}
+
+function clearHistory(){
+  if(!confirm("Testverlauf wirklich löschen?"))return;
+  historyData=[];
+  localStorage.removeItem("netcheckHistory");
+  renderHistory();
 }
 
 async function startTest(){
-startBtn.disabled=true;
-circle.classList.add("testing");
-speedDisplay.textContent="--";
-downloadDisplay.textContent="--";
-uploadDisplay.textContent="--";
-pingDisplay.textContent="--";
+  if(testing)return;
 
-try{
-statusDisplay.textContent="Ping wird gemessen...";
-const ping=await measurePing();
-pingDisplay.textContent=ping;
+  testing=true;
 
-statusDisplay.textContent="Download wird gemessen...";
-const download=await measureDownload();
-downloadDisplay.textContent=download;
-speedDisplay.textContent=download;
+  const button=$("startButton");
+  button.disabled=true;
+  button.textContent="TEST LÄUFT…";
 
-statusDisplay.textContent="Upload wird gemessen...";
-const upload=await measureUpload();
-uploadDisplay.textContent=upload;
+  $("testStatus").textContent="Analysiere…";
+  $("resultPanel").classList.remove("show");
+  chartData=[];
+  drawChart();
 
-statusDisplay.textContent="Test abgeschlossen ✓";
-}catch(error){
-statusDisplay.textContent="Test fehlgeschlagen. Bitte erneut versuchen.";
-console.error(error);
+  try{
+    $("testLabel").textContent="PING TEST";
+    const ping=await measurePing();
+
+    $("ping").textContent=ping.toFixed(0);
+
+    $("testLabel").textContent="DOWNLOAD TEST";
+
+    let downloadResults=[];
+
+    for(const size of [1000000,5000000,10000000]){
+      const speed=await measureDownload(size);
+      downloadResults.push(speed);
+      setSpeed(speed);
+      addChartPoint(speed);
+    }
+
+    const download=Math.max(...downloadResults);
+
+    $("download").textContent=download.toFixed(1);
+
+    $("testLabel").textContent="UPLOAD TEST";
+
+    let uploadResults=[];
+
+    for(const size of [1000000,3000000,5000000]){
+      const speed=await measureUpload(size);
+      uploadResults.push(speed);
+      setSpeed(speed);
+      addChartPoint(speed);
+    }
+
+    const upload=Math.max(...uploadResults);
+
+    $("upload").textContent=upload.toFixed(1);
+
+    $("testLabel").textContent="TEST COMPLETE";
+    $("testStatus").textContent="Abgeschlossen";
+
+    setSpeed(download);
+
+    analyzeConnection(download,upload,ping);
+    saveResult(download,upload,ping);
+
+  }catch(error){
+    console.error(error);
+    $("testLabel").textContent="TEST ERROR";
+    $("testStatus").textContent="Fehler";
+
+    alert("Der Speedtest konnte nicht vollständig ausgeführt werden. Bitte versuche es erneut.");
+  }
+
+  button.disabled=false;
+  button.textContent="⚡ RUN TEST AGAIN";
+  testing=false;
 }
 
-circle.classList.remove("testing");
-startBtn.disabled=false;
-}
+getConnectionInfo();
+renderHistory();
+drawChart();
+
+window.addEventListener("resize",drawChart);
 </script>
 </body>
 </html>
